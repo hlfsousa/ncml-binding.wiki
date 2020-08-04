@@ -100,7 +100,7 @@ String someAttribute = myFile.getSomeAttribute();
 ucar.ma2.Array someVariableValue = myFile.getSomeVariable().getValue(); // variable attributes are also available
 ```
 
-Currently the `NetcdfWrapper` implementation of the interface allows you to only read the data. `NetcdfFile` allocates resources, so make sure to [close()](https://docs.oracle.com/javase/8/docs/api/java/io/Closeable.html#close--) it after usage. If you would like an object which you can also modify (mofications are not persisted to the file immediately) use the (TODO: link) `NetcdfReader` class:
+The generated classes make all variables, attributes and dimensions available; the spec makes it possible to have a variable and attribute with the same name, so further action can be taken to disambiguate their properties. `NetcdfFile` allocates resources, so make sure to [close()](https://docs.oracle.com/javase/8/docs/api/java/io/Closeable.html#close--) it after usage. If you would like an object which you can also modify (mofications are not persisted to the file immediately) use the (TODO: link) `NetcdfReader` class:
 
 ```java
 NetcdfReader<?> ncReader = new NetcdfReader<>(rootType);
