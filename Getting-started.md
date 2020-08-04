@@ -1,3 +1,4 @@
+## Preparation
 NcML-Java object binding allows you to read a NetCDF file directly to a Java object. To do so, you will need to [download and install NetCDF](https://www.unidata.ucar.edu/downloads/netcdf/) include one Maven dependency to your project:
 
 ```xml
@@ -16,13 +17,66 @@ This dependency will provide you with all the classes and transitive dependencie
 ncdump -h -x your_file.nc > your_header.xml
 ```
 
-Now you have an NcML header. You may want to adjust it, see [[Additional features]] if the classes don't match what you envisioned. Then generate the code. Currently there is no automated task to do that. To generate manually, add artifact ncml-schemagen as a dependency (I suggest in scope test) and use the following code (adjusting paths and names to your taste):
+Now you have an NcML header. You may want to adjust it, see [[Additional features]] if the classes don't match what you envisioned. Then generate the code.
+
+## Code generation
+
+Currently there is no maven plugin for this specific task, but there is a Java application that generates the code. See the [generation project](https://github.com/hlfsousa/ncml-binding/tree/develop/ncml-binding-examples/examples-generation) for a working example. To execute the application, run add the following dependencies and execution to your code:
+
+```xml
+  <dependencies>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>ncml-schemagen</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>ncml-io</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.0.0</version>
+        <executions>
+          <execution>
+            <id>generate-ncml-model</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>java</goal>
+            </goals>
+            <inherited>false</inherited>
+            <configuration>
+              <mainClass>hsousa.netcdf.schemagen.task.CodeGenerationTask</mainClass>
+              <arguments>
+                <!-- location of the NcML header -->
+                <argument>path/to/header.xml</argument>
+                <!-- canonical name of the class that represents the root group -->
+                <argument>com.example.MyNetcdfModel</argument>
+                <argument>-o</argument>
+                <!-- output directory -->
+                <argument>${project.basedir}/src/main/java</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+```
+The generated code is customizable, so it is safe to generate code to `src/main/java`. Feel free to set another path (further action is needed to have Maven compile it). If you are generating code for another project/module and this module does not compile the generated code, you can remove the dependency on `ncml-io`.
+
+To generate manually, add artifact `ncml-schemagen` as a dependency (I suggest in scope test) and use the following code (adjusting paths and names to your taste):
 
 ```java
 URL schemaURL = new File("/path/to/my_file_header.xml").toURI().toURL(); // or however you wish
 NCMLCodeGenerator generator = new NCMLCodeGenerator(schemaURL);
 generator.setModelPackage("com.example");
-generator.setRootGroupName("MyFile"); // the root group is anonymous, so give it a name
+generator.setRootGroupName("com.example.MyFile"); // the root group is anonymous, so give it a name
 generator.generateSources(new File("src/main/java");
 ```
 
@@ -30,7 +84,7 @@ The default code generation will provide you with some pieces of data:
 
 1. An annotated interface which corresponds to the header file. Any object that implements this interface can represent a file. If you choose so, a file can be read through a proxy that implements this interface, so that only the interface is required for interacting with NetCDF files.
 2. A NetCDF wrapper object that wraps the netcdf-java library objects directly and implements the interface above. This allows for customization of the implementation, such as additional properties or methods.
-3. A serializable value object. You can use this object to create NetCDF content from scratch.
+3. A value object. You can use this object to create NetCDF content from scratch.
 
 Additional templates can be provided in order to generate more classes or any other type of file from the NcML header.
 
