@@ -1,15 +1,15 @@
 ## Preparation
-NcML-Java object binding allows you to read a NetCDF file directly to a Java object. To do so, you will need to [download and install NetCDF](https://www.unidata.ucar.edu/downloads/netcdf/) include one Maven dependency to your project:
+NcML-Java object binding allows you to read a NetCDF file directly to a Java object. To do so, you will need to [download and install NetCDF](https://www.unidata.ucar.edu/downloads/netcdf/) and include one Maven dependency to your project:
 
 ```xml
 <dependency>
-  <groupId>hsousa.netcdf</groupId>
+  <groupId>io.github.hlfsousa</groupId>
   <artifactId>ncml-io</artifactId>
-  <version>0.1-SNAPSHOT</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
-There is no released version yet, so you will have to build it from the source -- just clone this project and run `mvn install`.
+The library is available in Maven Central Repository.
 
 This dependency will provide you with all the classes and transitive dependencies to read and write NetCDF files. You will then need to generate the code to do the actual object binding. You could write the classes and annotations yourself but, trust me, you will want to generate them. Start from a sample of the file you would like to read. The generation requires an NcML header file, which can be generated from a complete file or a header file. To generate a header NcML from a file, run the following command:
 
@@ -26,14 +26,14 @@ Currently there is no maven plugin for this specific task, but there is a Java a
 ```xml
   <dependencies>
     <dependency>
-      <groupId>${project.groupId}</groupId>
+      <groupId>io.github.hlfsousa</groupId>
       <artifactId>ncml-schemagen</artifactId>
-      <version>${project.version}</version>
+      <version>0.1.0</version>
     </dependency>
     <dependency>
-      <groupId>${project.groupId}</groupId>
+      <groupId>io.github.hlfsousa</groupId>
       <artifactId>ncml-io</artifactId>
-      <version>${project.version}</version>
+      <version>0.1.0</version>
     </dependency>
   </dependencies>
   <build>
